@@ -48,4 +48,3 @@ async def generate_practice(request: GenerateRequest) -> GenerateResponse:
         ) from error
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-
