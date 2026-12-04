@@ -26,9 +26,9 @@ describe("linear equation source chunks", () => {
     expect(chunk.context).not.toContain("determinants");
   });
 
-  it("provides five static textbook problems for every practice set", () => {
+  it("does not store static practice questions", () => {
     for (const chunk of linearEquationChunks) {
-      expect(chunk.examples).toHaveLength(5);
+      expect(chunk).not.toHaveProperty("examples");
       expect(chunk.context).not.toHaveLength(0);
     }
   });

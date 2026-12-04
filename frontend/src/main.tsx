@@ -33,6 +33,8 @@ type GeneratedPractice = {
   database_note: string;
 };
 
+type InlineContent = "concept" | "problems" | null;
+
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 async function getApiError(response: Response, fallback: string): Promise<string> {
@@ -75,6 +77,8 @@ function App() {
   const [generated, setGenerated] = useState<GeneratedPractice | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [inlineContent, setInlineContent] = useState<InlineContent>(null);
+  const [expandedProblem, setExpandedProblem] = useState<number | null>(null);
 
   const openChapters = () => setView("chapters");
   const openPracticeSets = (chapter: Chapter) => {
@@ -82,30 +86,35 @@ function App() {
     setSelectedChunk(null);
     setGenerated(null);
     setGenerationError(null);
+    setInlineContent(null);
+    setExpandedProblem(null);
     setView("sets");
   };
   const openSet = (setNumber: number) => {
     setSelectedChunk(getPracticeChunk(setNumber));
     setGenerated(null);
     setGenerationError(null);
+    setInlineContent(null);
+    setExpandedProblem(null);
     setView("practice");
   };
-  const openGenerator = () => {
+  const showConcept = () => {
+    setGenerationError(null);
+    setInlineContent("concept");
+  };
+  const closeInlineContent = () => {
     setGenerated(null);
     setGenerationError(null);
-    setView("generator");
-  };
-  const openTextbook = () => {
-    setView("textbook");
-  };
-  const openConcept = () => {
-    setGenerationError(null);
-    setView("concept");
+    setExpandedProblem(null);
+    setInlineContent(null);
   };
   const generatePractice = async () => {
     if (!selectedChunk || !selectedChapter) return;
     setIsGenerating(true);
     setGenerationError(null);
+    setGenerated(null);
+    setExpandedProblem(null);
+    setInlineContent("problems");
     try {
       const response = await fetch(`${apiBaseUrl}/practice/generate`, {
         body: JSON.stringify({
@@ -235,47 +244,101 @@ function App() {
       )}
 
       {view === "practice" && selectedChapter && selectedChunk && (
-        <main className="selection-page" aria-labelledby="practice-title">
+        <main className="selection-page activity-page" aria-label="Practice activities">
           <button className="back-button" type="button" onClick={() => setView("sets")}>
             <ArrowLeftIcon />
             Back to practice sets
           </button>
-          <div className="selection-heading">
-            <p className="eyebrow">Retrieved textbook context</p>
-            <h1 id="practice-title">Practice Set {selectedChunk.setNumber}</h1>
-            <p className="intro">
-              {selectedChapter.name} · PDF pages {selectedChunk.pageStart}-{selectedChunk.pageEnd}.
-              Only this page range is used for this practice set.
-            </p>
-          </div>
-            <section className="practice-panel" aria-labelledby="practice-title">
-              <div className="practice-panel-heading">
-                <div>
-                  <p className="eyebrow">Choose an activity</p>
-                  <h2>Practice Set {selectedChunk.setNumber}</h2>
-                </div>
-                <span className="page-badge">
-                  PDF pages {selectedChunk.pageStart}-{selectedChunk.pageEnd}
-                </span>
-              </div>
-              <p className="context-note">
-                Only this page range is used for this practice set.
-              </p>
-              <div className="topic-list">
-                {selectedChunk.topics.map((topic) => <span key={topic}>{topic}</span>)}
-              </div>
-              <div className="action-row">
-                <button className="action-button primary" type="button" onClick={openTextbook}>
-                  Textbook practice problem
+          <section className="practice-panel activity-panel" aria-label="Practice activities">
+            <div className="practice-panel-heading">
+              <h2>Choose an activity</h2>
+            </div>
+            <div className="topic-list">
+              {selectedChunk.topics.map((topic) => <span key={topic}>{topic}</span>)}
+            </div>
+            <div className="action-row">
+              <button
+                aria-pressed={inlineContent === "problems"}
+                className={`action-button${inlineContent === "problems" ? " selected" : ""}`}
+                type="button"
+                onClick={generatePractice}
+                disabled={isGenerating}
+              >
+                {isGenerating ? "Generating..." : "Generate 5 new problems"}
+              </button>
+              <button
+                aria-pressed={inlineContent === "concept"}
+                className={`action-button${inlineContent === "concept" ? " selected" : ""}`}
+                type="button"
+                onClick={showConcept}
+              >
+                Concept and formulas
+              </button>
+            </div>
+          </section>
+          {inlineContent === "concept" && (
+            <section className="inline-result" aria-live="polite">
+              <div className="inline-result-heading">
+                <h3>Concept and formulas</h3>
+                <button
+                  aria-label="Close concept and formulas"
+                  className="close-result"
+                  onClick={closeInlineContent}
+                  type="button"
+                >
+                  ×
                 </button>
-                <button className="action-button" type="button" onClick={openGenerator}>
-                  Generate new problems
-                </button>
-                <button className="action-button" type="button" onClick={openConcept}>
-                  Concept and formulas
-                </button>
               </div>
+              <p>{selectedChunk.context}</p>
             </section>
+          )}
+          {inlineContent === "problems" && (
+            <section className="inline-result generated-inline" aria-live="polite">
+              <div className="inline-result-heading">
+                <h3>Fresh AI practice</h3>
+                <button
+                  aria-label="Close generated questions"
+                  className="close-result"
+                  onClick={closeInlineContent}
+                  type="button"
+                >
+                  ×
+                </button>
+              </div>
+              {generationError && <p className="error-note">{generationError}</p>}
+              {isGenerating && <p className="context-note">Creating your practice questions...</p>}
+              {generated && (
+                <div className="question-accordion">
+                  {generated.problems.map((problem, index) => {
+                    const isExpanded = expandedProblem === index;
+                    return (
+                      <article className="generated-problem" key={`${problem.question}-${index}`}>
+                        <button
+                          aria-expanded={isExpanded}
+                          className="question-toggle"
+                          type="button"
+                          onClick={() => setExpandedProblem(isExpanded ? null : index)}
+                        >
+                          <span>Problem {index + 1}</span>
+                          <strong>{problem.question}</strong>
+                          <span className="expand-indicator" aria-hidden="true">
+                            {isExpanded ? "−" : "+"}
+                          </span>
+                        </button>
+                        {isExpanded && (
+                          <div className="solution-drawer">
+                            <p><span className="result-label">Solution:</span> {problem.solution}</p>
+                            <p><span className="result-label">Concept:</span> {problem.explanation}</p>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                  <p className="disclaimer ai-note">{generated.disclaimer}</p>
+                </div>
+              )}
+            </section>
+          )}
         </main>
       )}
 
@@ -298,9 +361,7 @@ function App() {
               {selectedChapter.name} · Practice Set {selectedChunk.setNumber} ·
               PDF pages {selectedChunk.pageStart}-{selectedChunk.pageEnd}
             </p>
-            <ol>
-              {selectedChunk.examples.map((example) => <li key={example}>{example}</li>)}
-            </ol>
+            <p>Practice questions are generated in the AI practice studio.</p>
           </section>
         </main>
       )}
