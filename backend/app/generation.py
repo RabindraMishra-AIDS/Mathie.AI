@@ -1,3 +1,4 @@
+import re
 from random import SystemRandom
 
 from app.llm import LLMClient
@@ -72,6 +73,10 @@ class PracticeGenerator:
             normalized_question = " ".join(problem.question.lower().split())
             if normalized_question in questions:
                 raise ValueError("A generated problem failed the uniqueness verifier.")
+            if PracticeGenerator._is_copied_from_source(
+                problem.question, chunk.context
+            ):
+                raise ValueError("A generated problem duplicates source material.")
             searchable_problem = " ".join(
                 value.lower()
                 for value in (
@@ -88,3 +93,18 @@ class PracticeGenerator:
                     "A generated problem does not match the selected exercise pattern."
                 )
             questions.add(normalized_question)
+
+    @staticmethod
+    def _is_copied_from_source(question: str, source_context: str) -> bool:
+        normalized_question = PracticeGenerator._normalise_source_text(question)
+        normalized_context = PracticeGenerator._normalise_source_text(source_context)
+        return (
+            len(normalized_question) >= 8 and normalized_question in normalized_context
+        )
+
+    @staticmethod
+    def _normalise_source_text(text: str) -> str:
+        normalised = text.lower()
+        for word in ("solve", "find", "the", "following", "and", "using"):
+            normalised = normalised.replace(word, "")
+        return re.sub(r"[^a-z0-9]+", "", normalised)

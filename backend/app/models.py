@@ -21,4 +21,3 @@ class GenerateResponse(BaseModel):
     problems: list[PracticeProblem]
     disclaimer: str
     database_note: str
-

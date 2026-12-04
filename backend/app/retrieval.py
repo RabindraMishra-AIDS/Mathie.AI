@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from pypdf import PdfReader
+import pymupdf
 
 
 @dataclass(frozen=True)
@@ -61,7 +61,7 @@ _EXERCISES = (
             "word problems",
             "mathematical modelling",
         ),
-        ("word problem", "quantity", "cost", "number", "form equations"),
+        ("find", "let", "equation", "price", "age", "distance", "number"),
         "applied modelling",
     ),
 )
@@ -108,13 +108,13 @@ class ExerciseVectorStore:
     def _extract_pages(self, start: int, end: int) -> str:
         if not self.pdf_path.is_file():
             raise LookupError(f"Textbook PDF was not found at {self.pdf_path}.")
-        reader = PdfReader(self.pdf_path)
-        if end > len(reader.pages):
-            raise LookupError("The requested textbook pages are unavailable.")
-        context = "\n".join(
-            reader.pages[page_number - 1].extract_text() or ""
-            for page_number in range(start, end + 1)
-        ).strip()
+        with pymupdf.open(self.pdf_path) as document:  # type: ignore[no-untyped-call]
+            if end > document.page_count:
+                raise LookupError("The requested textbook pages are unavailable.")
+            context = "\n".join(
+                document[page_number - 1].get_text("text")
+                for page_number in range(start, end + 1)
+            ).strip()
         context = re.split(
             r"\bPractice\s+Set\b", context, maxsplit=1, flags=re.IGNORECASE
         )[0].strip()
