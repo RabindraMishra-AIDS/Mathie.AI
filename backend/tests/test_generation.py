@@ -6,6 +6,8 @@ from pytest import MonkeyPatch
 from app.config import Settings
 from app.generation import PracticeGenerator
 from app.llm import GeminiLLMClient, LLMClient, LLMProviderError
+from app.models import PracticeProblem
+from app.prompt_policy import build_generation_prompt
 from app.retrieval import ExerciseChunk, ExerciseVectorStore
 
 
@@ -95,6 +97,38 @@ def test_generation_retries_once_after_a_verification_failure() -> None:
 
     assert client.calls == 2
     assert response.problems[0].question == "Solve this simultaneous equation"
+
+
+def test_generation_rejects_a_question_copied_from_the_source_context() -> None:
+    chunk = ExerciseVectorStore().search(
+        "Linear Equations in Two Variables", exercise_id=1
+    )
+    copied_question = "Solve: 5x - 3y = 8 and 3x + y = 2."
+
+    try:
+        PracticeGenerator._verify(
+            chunk,
+            [
+                PracticeProblem(
+                    question=copied_question, solution="Solution", explanation="Solve"
+                )
+            ],
+            expected_count=1,
+        )
+    except ValueError as error:
+        assert "duplicates source material" in str(error)
+    else:
+        raise AssertionError("A copied source question should be rejected.")
+
+
+def test_shared_prompt_policy_requires_original_questions() -> None:
+    chunk = ExerciseVectorStore().search(
+        "Linear Equations in Two Variables", exercise_id=5
+    )
+    prompt = build_generation_prompt(chunk, count=5)
+
+    assert "Do not copy" in prompt
+    assert "PDF pages: 30-36" in prompt
 
 
 def test_provider_requires_google_ai_studio_key() -> None:
