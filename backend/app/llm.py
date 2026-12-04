@@ -3,26 +3,8 @@ from dataclasses import dataclass
 from urllib import error, parse, request
 
 from app.config import Settings
+from app.prompt_policy import build_generation_prompt
 from app.retrieval import ExerciseChunk
-
-_PRACTICE_RESPONSE_SCHEMA: dict[str, object] = {
-    "type": "object",
-    "properties": {
-        "problems": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "question": {"type": "string"},
-                    "solution": {"type": "string"},
-                    "explanation": {"type": "string"},
-                },
-                "required": ["question", "solution", "explanation"],
-            },
-        }
-    },
-    "required": ["problems"],
-}
 
 
 class LLMProviderError(RuntimeError):
@@ -52,22 +34,7 @@ class GeminiLLMClient(LLMClient):
     def generate(
         self, context: ExerciseChunk, count: int
     ) -> list[tuple[str, str, str]]:
-        prompt = (
-            "Use only the textbook context below. Generate exactly "
-            f"{count} new practice problems matching its concepts, pattern, and "
-            f"difficulty ({context.difficulty}). Every question must use at least "
-            f"one of these exercise patterns: {', '.join(context.pattern_keywords)}. "
-            "Create original problems by changing the numbers, names, and scenario "
-            "details. Do not copy, paraphrase, or reproduce any textbook practice "
-            "set question or worked example. Do not mention the textbook. "
-            "Include a correct worked solution and a short concept explanation for "
-            "each. Do not use knowledge not supported by the context. Return JSON "
-            'only: {"problems":[{"question":"...","solution":"...",'
-            '"explanation":"..."}]}.\n\n'
-            f"Chapter: {context.chapter}\nExercise: {context.exercise_id}\n"
-            f"PDF pages: {context.page_start}-{context.page_end}\n"
-            f"Retrieved textbook context:\n{context.context}"
-        )
+        prompt = build_generation_prompt(context, count)
         parsed = self._request_json(prompt)
         problems = parsed.get("problems")
         if not isinstance(problems, list):
@@ -120,10 +87,9 @@ class GeminiLLMClient(LLMClient):
         payload = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.7,
+                "temperature": 0.85,
                 "maxOutputTokens": 8192,
                 "responseMimeType": mime_type,
-                "responseJsonSchema": _PRACTICE_RESPONSE_SCHEMA,
             },
         }
         http_request = request.Request(
