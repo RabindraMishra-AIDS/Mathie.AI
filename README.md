@@ -2,6 +2,8 @@
 
 Mathie.AI is a Class 10 Maharashtra State Board Algebra practice app. Choose a chapter and exercise to review its concepts or generate additional practice questions with worked solutions.
 
+## Live on : [Mathie.AI](https://mathie-ai-app.onrender.com/)
+
 
 https://github.com/user-attachments/assets/206de3f8-9d30-4ccf-a8a9-fa39ef2963fa
 
