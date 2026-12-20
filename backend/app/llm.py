@@ -38,11 +38,15 @@ class GeminiLLMClient(LLMClient):
         parsed = self._request_json(prompt)
         problems = parsed.get("problems")
         if not isinstance(problems, list):
-            raise RuntimeError("The configured LLM returned an invalid response.")
+            raise LLMProviderError(
+                "The configured LLM returned an invalid response.", 502
+            )
         output: list[tuple[str, str, str]] = []
         for item in problems[:count]:
             if not isinstance(item, dict):
-                raise RuntimeError("The configured LLM returned an invalid response.")
+                raise LLMProviderError(
+                    "The configured LLM returned an invalid response.", 502
+                )
             question, solution, explanation = (
                 item.get("question"),
                 item.get("solution"),
@@ -53,7 +57,9 @@ class GeminiLLMClient(LLMClient):
                 or not isinstance(solution, str)
                 or not isinstance(explanation, str)
             ):
-                raise RuntimeError("The configured LLM returned an invalid response.")
+                raise LLMProviderError(
+                    "The configured LLM returned an invalid response.", 502
+                )
             output.append((question, solution, explanation))
         return output
 

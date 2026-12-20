@@ -1,20 +1,23 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import { getPracticeChunk, type PracticeChunk } from "./linearEquationChunks";
+import {
+  getExerciseNumbers,
+  getPracticeChunk,
+  type PracticeChunk,
+} from "./practiceChunks";
 
 type Chapter = {
   name: string;
-  sets: number[];
 };
 
 const chapters: Chapter[] = [
-  { name: "Linear Equations in Two Variables", sets: [1, 2, 3, 4, 5] },
-  { name: "Quadratic Equations", sets: [1, 2, 3, 4, 5, 6] },
-  { name: "Arithmetic Progression", sets: [1, 2, 3, 4] },
-  { name: "Financial Planning", sets: [1, 2, 3, 4] },
-  { name: "Probability", sets: [1, 2, 3, 4] },
-  { name: "Statistics", sets: [1, 2, 3, 5, 6] },
+  { name: "Linear Equations in Two Variables" },
+  { name: "Quadratic Equations" },
+  { name: "Arithmetic Progression" },
+  { name: "Financial Planning" },
+  { name: "Probability" },
+  { name: "Statistics" },
 ];
 
 type View = "home" | "chapters" | "sets" | "practice" | "textbook" | "generator" | "concept";
@@ -29,6 +32,7 @@ type GeneratedPractice = {
     solution: string;
     explanation: string;
   }>;
+  is_fallback: boolean;
   disclaimer: string;
   database_note: string;
 };
@@ -90,8 +94,8 @@ function App() {
     setExpandedProblem(null);
     setView("sets");
   };
-  const openSet = (setNumber: number) => {
-    setSelectedChunk(getPracticeChunk(setNumber));
+  const openSet = (chapterName: string, exerciseId: number) => {
+    setSelectedChunk(getPracticeChunk(chapterName, exerciseId));
     setGenerated(null);
     setGenerationError(null);
     setInlineContent(null);
@@ -203,7 +207,7 @@ function App() {
                 <span className="option-number">{String(index + 1).padStart(2, "0")}</span>
                 <span className="option-content">
                   <strong>{chapter.name}</strong>
-                  <small>{chapter.sets.length} practice sets</small>
+                  <small>{getExerciseNumbers(chapter.name).length} exercises</small>
                 </span>
                 <span className="option-arrow" aria-hidden="true">→</span>
               </button>
@@ -221,19 +225,23 @@ function App() {
           <div className="selection-heading">
             <p className="eyebrow">Chapter {chapters.indexOf(selectedChapter) + 1}</p>
             <h1 id="sets-title">{selectedChapter.name}</h1>
-            <p className="intro">Choose a practice set and begin your session.</p>
+            <p className="intro">Choose an exercise and begin your session.</p>
           </div>
           <div className="option-grid practice-grid">
-            {selectedChapter.sets.map((setNumber) => (
+            {getExerciseNumbers(selectedChapter.name).map((setNumber) => (
               <button
                 className="option-card practice-card"
                 key={setNumber}
                 type="button"
-                onClick={() => openSet(setNumber)}
+                onClick={() => openSet(selectedChapter.name, setNumber)}
               >
                 <span className="option-number">0{setNumber}</span>
                 <span className="option-content">
-                  <strong>Practice Set {setNumber}</strong>
+                  <strong>
+                    {selectedChapter.name === chapters[0].name
+                      ? `Practice Set ${setNumber}`
+                      : `Exercise ${chapters.indexOf(selectedChapter) + 1}.${setNumber}`}
+                  </strong>
                   <small>Test your understanding</small>
                 </span>
                 <span className="option-arrow" aria-hidden="true">→</span>
@@ -295,7 +303,7 @@ function App() {
           {inlineContent === "problems" && (
             <section className="inline-result generated-inline" aria-live="polite">
               <div className="inline-result-heading">
-                <h3>Fresh AI practice</h3>
+                <h3>{generated?.is_fallback ? "Prepared practice" : "Fresh AI practice"}</h3>
                 <button
                   aria-label="Close generated questions"
                   className="close-result"
@@ -309,6 +317,12 @@ function App() {
               {isGenerating && <p className="context-note">Creating your practice questions...</p>}
               {generated && (
                 <div className="question-accordion">
+                  {generated.is_fallback && (
+                    <p className="context-note">
+                      AI generation was unavailable, so this verified exercise-specific
+                      practice problem is shown instead.
+                    </p>
+                  )}
                   {generated.problems.map((problem, index) => {
                     const isExpanded = expandedProblem === index;
                     return (

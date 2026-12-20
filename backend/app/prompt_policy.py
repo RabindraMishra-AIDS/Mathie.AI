@@ -4,6 +4,15 @@ from app.retrieval import ExerciseChunk
 def build_generation_prompt(context: ExerciseChunk, count: int) -> str:
     """Shared RAG-tutor instructions inherited by every registered exercise."""
 
+    textbook_pages = ""
+    if (
+        context.textbook_page_start is not None
+        and context.textbook_page_end is not None
+    ):
+        textbook_pages = (
+            f"Textbook pages: {context.textbook_page_start}-"
+            f"{context.textbook_page_end}\n"
+        )
     return (
         "You are an expert AI tutor and retrieval-augmented assistant. Use only "
         "the retrieved textbook context below for concepts, methods, and difficulty. "
@@ -18,7 +27,8 @@ def build_generation_prompt(context: ExerciseChunk, count: int) -> str:
         "it. Return JSON only in this shape: "
         '{"problems":[{"question":"...","solution":"...","explanation":"..."}]}.\n\n'
         f"Chapter: {context.chapter}\nExercise: {context.exercise_id}\n"
-        f"PDF pages: {context.page_start}-{context.page_end}\n"
+        f"{textbook_pages}"
+        f"PDF pages: {context.page_start}-{context.context_page_end}\n"
         f"Difficulty: {context.difficulty}\n"
         f"Expected patterns: {', '.join(context.pattern_keywords)}\n"
         f"Retrieved textbook context:\n{context.context}"

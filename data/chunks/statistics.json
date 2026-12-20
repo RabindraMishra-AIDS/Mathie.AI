@@ -1,0 +1,93 @@
+{
+  "source": "data/source/Maths_Textbook.pdf",
+  "chapter": "Statistics",
+  "pdf_page_offset": 10,
+  "chunks": [
+    {
+      "exercise_id": 1,
+      "page_start": 129,
+      "page_end": 138,
+      "topics": ["mean", "grouped frequency distributions", "averages"],
+      "pattern_keywords": ["mean", "frequency", "assumed mean", "direct method"],
+      "difficulty": "foundational grouped-data mean",
+      "context": "For grouped data, use each class mark x and its frequency f. The direct method gives mean = sum(fx)/sum(f); assumed-mean and step-deviation methods simplify the calculation.",
+      "fallback_problem": {
+        "question": "Find the mean for the grouped data with class marks 5, 15, 25 and corresponding frequencies 2, 3, 5.",
+        "solution": "sum(fx) = 2(5) + 3(15) + 5(25) = 180, and sum(f) = 10. The mean is 180/10 = 18.",
+        "explanation": "For grouped data, calculate the weighted total of class marks and divide by the total frequency."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 139,
+      "page_end": 145,
+      "topics": ["median", "grouped frequency distributions", "cumulative frequency"],
+      "pattern_keywords": ["median", "cumulative frequency", "grouped frequency"],
+      "difficulty": "intermediate grouped-data median",
+      "context": "For grouped data, locate the median class using N/2 in the cumulative frequencies. Then use median = L + ((N/2 - cf)/f)h, with the class boundary L, preceding cumulative frequency cf, class frequency f, and class width h.",
+      "fallback_problem": {
+        "question": "A grouped frequency table has classes 0-10, 10-20, 20-30 with frequencies 4, 8, 6. Find the median using the grouped-data formula.",
+        "solution": "N = 18, so N/2 = 9. Cumulative frequencies are 4, 12, 18, making 10-20 the median class. Using L = 10, cf = 4, f = 8, h = 10: median = 10 + ((9 - 4)/8)10 = 16.25.",
+        "explanation": "Locate the median class from cumulative frequency and substitute its boundary and frequency values into the grouped median formula."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 146,
+      "page_end": 149,
+      "topics": ["mode", "grouped frequency distributions", "modal class"],
+      "pattern_keywords": ["mode", "modal class", "grouped frequency"],
+      "difficulty": "intermediate grouped-data mode",
+      "context_start": "Mode for grouped frequency distribution",
+      "context": "For grouped data, identify the modal class, the class with the highest frequency. Estimate the mode using L + ((f1 - f0)/(2f1 - f0 - f2))h.",
+      "fallback_problem": {
+        "question": "The grouped classes 0-10, 10-20, 20-30 have frequencies 3, 8, 5. Estimate the mode.",
+        "solution": "The modal class is 10-20. With L = 10, h = 10, f1 = 8, f0 = 3, and f2 = 5, mode = 10 + ((8 - 3)/(16 - 3 - 5))10 = 16.25.",
+        "explanation": "Use the modal class and its adjacent frequencies in the grouped-data mode formula."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 150,
+      "page_end": 153,
+      "topics": ["histograms", "class intervals", "frequency distributions"],
+      "pattern_keywords": ["histogram", "class interval", "frequency"],
+      "difficulty": "foundational statistical graphs",
+      "context": "A histogram represents grouped numerical data with adjacent rectangles whose widths correspond to class intervals and whose heights represent frequencies.",
+      "fallback_problem": {
+        "question": "Describe how to draw a histogram for class intervals 0-10, 10-20, 20-30 with frequencies 4, 7, 5.",
+        "solution": "Label the horizontal axis with the three adjacent class intervals and the vertical axis with frequency. Draw touching rectangles with heights 4, 7, and 5, respectively.",
+        "explanation": "A histogram uses adjacent bars for continuous class intervals, with bar heights representing the frequencies."
+      }
+    },
+    {
+      "exercise_id": 5,
+      "page_start": 153,
+      "page_end": 157,
+      "topics": ["frequency polygons", "class marks", "frequency distributions"],
+      "pattern_keywords": ["frequency polygon", "class mark", "frequency"],
+      "difficulty": "intermediate statistical graphs",
+      "context_start": "Frequency polygon",
+      "context": "A frequency polygon is formed by plotting each class mark against its frequency and joining the points with line segments. Add zero-frequency endpoints to close the polygon.",
+      "fallback_problem": {
+        "question": "For classes 0-10, 10-20, 20-30 with frequencies 2, 6, 4, list the class-mark and frequency points for a frequency polygon.",
+        "solution": "The class marks are 5, 15, and 25, so plot (5, 2), (15, 6), and (25, 4). Add zero-frequency endpoints at the adjacent class marks -5 and 35 to close the polygon.",
+        "explanation": "Plot each class mark against its frequency and join consecutive points with straight segments."
+      }
+    },
+    {
+      "exercise_id": 6,
+      "page_start": 158,
+      "page_end": 163,
+      "topics": ["pie diagrams", "central angles", "proportions"],
+      "pattern_keywords": ["pie diagram", "central angle", "proportion"],
+      "difficulty": "intermediate pie diagrams",
+      "context": "A pie diagram represents parts of a whole as sectors of a circle. The central angle for a category is (category value / total value) multiplied by 360 degrees.",
+      "fallback_problem": {
+        "question": "A survey records 15 students choosing football out of 60 students. Find the central angle for football in a pie diagram.",
+        "solution": "The central angle is (15/60) x 360 degrees = 90 degrees.",
+        "explanation": "Find the category's proportion of the total and multiply it by 360 degrees."
+      }
+    }
+  ]
+}

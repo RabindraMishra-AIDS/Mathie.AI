@@ -1,0 +1,66 @@
+{
+  "source": "data/source/Maths_Textbook.pdf",
+  "chapter": "Probability",
+  "pdf_page_offset": 10,
+  "chunks": [
+    {
+      "exercise_id": 1,
+      "page_start": 113,
+      "page_end": 116,
+      "topics": ["probability", "random experiments", "equally likely outcomes"],
+      "pattern_keywords": ["probability", "random experiment", "equally likely"],
+      "difficulty": "foundational probability",
+      "context": "A random experiment has possible outcomes. When outcomes are equally likely, probability measures how likely an event is, from 0 to 1 (or 0% to 100%).",
+      "fallback_problem": {
+        "question": "A box contains 5 blue counters and 3 yellow counters. One counter is selected at random. Find the probability of selecting a yellow counter.",
+        "solution": "There are 8 counters in total and 3 are yellow, so the probability is 3/8.",
+        "explanation": "For equally likely outcomes, probability is the number of favourable outcomes divided by the total number of outcomes."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 116,
+      "page_end": 117,
+      "topics": ["sample spaces", "sample points", "random experiments"],
+      "pattern_keywords": ["sample space", "sample points", "random experiment"],
+      "difficulty": "foundational sample spaces",
+      "context_start": "Sample Space",
+      "context": "A sample space is the set of all possible outcomes of a random experiment. Each element is a sample point; n(S) denotes the number of outcomes in a finite sample space.",
+      "fallback_problem": {
+        "question": "Two coins are tossed. Write the sample space and state the number of sample points.",
+        "solution": "The sample space is {HH, HT, TH, TT}; therefore n(S) = 4.",
+        "explanation": "List every possible outcome of the random experiment once to form its sample space."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 118,
+      "page_end": 121,
+      "topics": ["events", "sample spaces", "favourable outcomes"],
+      "pattern_keywords": ["event", "favourable outcomes", "sample space"],
+      "difficulty": "intermediate events",
+      "context_start": "A set of favourable outcomes",
+      "context": "An event is a subset of a sample space. List the outcomes in the sample space and identify which outcomes satisfy the event condition.",
+      "fallback_problem": {
+        "question": "A fair six-sided die is rolled. Let A be the event that the result is greater than 4. Write the sample space and event A.",
+        "solution": "The sample space is {1, 2, 3, 4, 5, 6}. The event A is {5, 6}, containing 2 sample points.",
+        "explanation": "An event is the subset of sample-space outcomes that meet the stated condition."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 122,
+      "page_end": 125,
+      "topics": ["probability of an event", "favourable outcomes", "sample spaces"],
+      "pattern_keywords": ["probability", "favourable outcomes", "sample space"],
+      "difficulty": "intermediate event probability",
+      "context_start": "Probability of an event",
+      "context": "For equally likely outcomes, P(A) = n(A)/n(S), where n(A) is the number of favourable outcomes and n(S) is the number of outcomes in the sample space.",
+      "fallback_problem": {
+        "question": "A bag contains 5 red, 4 yellow, and 3 green counters. One counter is drawn at random. Find the probability that it is not yellow.",
+        "solution": "There are 12 counters total and 8 are not yellow. The probability is 8/12 = 2/3.",
+        "explanation": "Count the favourable outcomes and divide by the number of outcomes in the sample space."
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getPracticeChunk } from "./linearEquationChunks";
+import { getPracticeChunk } from "./practiceChunks";
 
 describe("app shell", () => {
   beforeEach(() => {
@@ -10,8 +10,8 @@ describe("app shell", () => {
     expect(document.getElementById("root")).not.toBeNull();
   });
 
-  it("keeps Practice Set 5 scoped to its registered PDF pages", () => {
-    const chunk = getPracticeChunk(5);
+  it("keeps Chapter 1 Practice Set 5 scoped to its registered PDF pages", () => {
+    const chunk = getPracticeChunk("Linear Equations in Two Variables", 5);
 
     expect(chunk.pageStart).toBe(30);
     expect(chunk.pageEnd).toBe(36);

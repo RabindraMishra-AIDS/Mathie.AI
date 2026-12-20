@@ -1,0 +1,65 @@
+{
+  "source": "data/source/Maths_Textbook.pdf",
+  "chapter": "Financial Planning",
+  "pdf_page_offset": 10,
+  "chunks": [
+    {
+      "exercise_id": 1,
+      "page_start": 81,
+      "page_end": 87,
+      "topics": ["GST", "CGST and SGST", "tax invoices"],
+      "pattern_keywords": ["GST", "CGST", "SGST", "tax invoice"],
+      "difficulty": "foundational goods and services tax",
+      "context": "GST is calculated on the taxable value of goods or services. For an intra-state sale it is divided equally between CGST and SGST; an inter-state sale uses IGST.",
+      "fallback_problem": {
+        "question": "A taxable item costs Rs 2,500 and is sold within one state. Calculate the CGST, SGST, and invoice total at 18% GST.",
+        "solution": "Total GST is 18% of 2,500 = Rs 450. CGST = Rs 225 and SGST = Rs 225, so the invoice total is Rs 2,950.",
+        "explanation": "For an intra-state sale, divide GST equally between CGST and SGST."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 88,
+      "page_end": 93,
+      "topics": ["GST", "input tax credit", "tax payable"],
+      "pattern_keywords": ["input tax credit", "GST", "tax payable"],
+      "difficulty": "intermediate GST calculations",
+      "context": "Input tax credit offsets GST paid on purchases against GST collected on sales. Net GST payable is output tax minus eligible input tax credit.",
+      "fallback_problem": {
+        "question": "A business paid Rs 5,400 GST on purchases and collected Rs 8,900 GST on sales. Find its GST payable after input tax credit.",
+        "solution": "GST payable = output GST - eligible input tax credit = Rs 8,900 - Rs 5,400 = Rs 3,500.",
+        "explanation": "Subtract GST paid on purchases from GST collected on sales to find the net tax payable."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 93,
+      "page_end": 102,
+      "topics": ["shares", "face value", "market value", "dividend"],
+      "pattern_keywords": ["shares", "face value", "market value", "dividend"],
+      "difficulty": "intermediate share investments",
+      "context_start": "Shares",
+      "context": "Investment in shares is based on market value and number of shares. Dividend per share is calculated on face value; rate of return compares dividend income with the investment.",
+      "fallback_problem": {
+        "question": "An investor buys 40 shares with face value Rs 10 at market value Rs 25 each. If the dividend is 12%, find the total investment, dividend received, and rate of return.",
+        "solution": "Investment = 40 x Rs 25 = Rs 1,000. Dividend = 40 x 12% of Rs 10 = Rs 48. Rate of return = 48/1,000 x 100 = 4.8%.",
+        "explanation": "Calculate investment using market value, dividend using face value, then compare the dividend with the investment."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 103,
+      "page_end": 109,
+      "topics": ["brokerage", "share trading", "GST on brokerage"],
+      "pattern_keywords": ["brokerage", "market value", "shares", "GST"],
+      "difficulty": "applied share-trading costs",
+      "context_start": "Brokerage and taxes on share trading",
+      "context": "Brokerage is calculated on the market value of shares traded. For a transaction, calculate brokerage from the trade value and rate, then account for applicable taxes and whether the shares are bought or sold.",
+      "fallback_problem": {
+        "question": "A buyer purchases 80 shares at Rs 150 each. Brokerage is 0.4% of market value and GST is 18% on brokerage. Find the total purchase cost including both charges.",
+        "solution": "Market value = Rs 12,000. Brokerage = 0.4% of 12,000 = Rs 48. GST on brokerage = 18% of 48 = Rs 8.64. Total cost = Rs 12,056.64.",
+        "explanation": "Calculate brokerage on the share market value, add GST on brokerage, then add both charges to the purchase value."
+      }
+    }
+  ]
+}

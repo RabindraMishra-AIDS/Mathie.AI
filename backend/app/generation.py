@@ -1,7 +1,7 @@
 import re
 from random import SystemRandom
 
-from app.llm import LLMClient
+from app.llm import LLMClient, LLMProviderError
 from app.models import GenerateResponse, PracticeProblem
 from app.retrieval import ExerciseChunk, ExerciseVectorStore
 
@@ -23,7 +23,10 @@ class PracticeGenerator:
         chunk = self.store.search(chapter, exercise)
         verification_error: ValueError | None = None
         for _ in range(2):
-            candidates = self.llm_client.generate(chunk, count)
+            try:
+                candidates = self.llm_client.generate(chunk, count)
+            except LLMProviderError:
+                return self._fallback_response(chunk)
             self.random.shuffle(candidates)
             problems = [
                 PracticeProblem(
@@ -44,12 +47,28 @@ class PracticeGenerator:
                 pages=f"{chunk.page_start}-{chunk.page_end}",
                 topics=list(chunk.topics),
                 problems=problems,
+                is_fallback=False,
                 disclaimer=DISCLAIMER,
                 database_note=DATABASE_NOTE,
             )
         if verification_error is not None:
-            raise verification_error
+            return self._fallback_response(chunk)
         raise RuntimeError("The practice generator did not produce a response.")
+
+    @staticmethod
+    def _fallback_response(chunk: ExerciseChunk) -> GenerateResponse:
+        problems = [chunk.fallback_problem]
+        PracticeGenerator._verify(chunk, problems, expected_count=1)
+        return GenerateResponse(
+            chapter=chunk.chapter,
+            exercise=chunk.exercise_id,
+            pages=f"{chunk.page_start}-{chunk.page_end}",
+            topics=list(chunk.topics),
+            problems=problems,
+            is_fallback=True,
+            disclaimer=DISCLAIMER,
+            database_note=DATABASE_NOTE,
+        )
 
     @staticmethod
     def _verify(

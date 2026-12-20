@@ -19,5 +19,6 @@ class GenerateResponse(BaseModel):
     pages: str
     topics: list[str]
     problems: list[PracticeProblem]
+    is_fallback: bool = False
     disclaimer: str
     database_note: str

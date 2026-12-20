@@ -1,0 +1,96 @@
+{
+  "source": "data/source/Maths_Textbook.pdf",
+  "chapter": "Quadratic Equations",
+  "pdf_page_offset": 10,
+  "chunks": [
+    {
+      "exercise_id": 1,
+      "page_start": 30,
+      "page_end": 34,
+      "topics": ["quadratic equations", "standard form", "roots"],
+      "pattern_keywords": ["quadratic equation", "discriminant", "coefficient"],
+      "difficulty": "foundational quadratic equations",
+      "context": "A quadratic equation has the form ax^2 + bx + c = 0 with a not equal to zero. Its discriminant is b^2 - 4ac and is used to determine the nature of its roots.",
+      "fallback_problem": {
+        "question": "For t^2 - 6t + 5 = 0, calculate the discriminant, describe the roots, and find them.",
+        "solution": "The discriminant is (-6)^2 - 4(1)(5) = 16, which is positive, so the roots are real and unequal. Factoring gives (t - 1)(t - 5) = 0, hence t = 1 or 5.",
+        "explanation": "The discriminant identifies the nature of the roots; factorisation gives their values."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 35,
+      "page_end": 36,
+      "topics": ["factorisation", "zero-product property", "roots"],
+      "pattern_keywords": ["factorisation", "quadratic equation", "roots"],
+      "difficulty": "foundational factorisation",
+      "context_start": "Solutions of a quadratic equation by factorisation",
+      "context": "Factor a quadratic expression into linear factors, set each factor equal to zero, and solve for the roots.",
+      "fallback_problem": {
+        "question": "Solve z^2 + z - 12 = 0 by factorisation.",
+        "solution": "Factor z^2 + z - 12 as (z + 4)(z - 3) = 0. Therefore z = -4 or z = 3.",
+        "explanation": "After factorisation, the zero-product property lets us set each factor equal to zero."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 37,
+      "page_end": 39,
+      "topics": ["completing the square", "quadratic equations", "roots"],
+      "pattern_keywords": ["completing the square", "quadratic equation", "roots"],
+      "difficulty": "intermediate completing the square",
+      "context_start": "Solution of a quadratic equation by completing the square",
+      "context": "To complete the square, add the value that makes the variable terms a perfect square, preserve equality on both sides, and solve for the variable.",
+      "fallback_problem": {
+        "question": "Solve x^2 - 4x - 5 = 0 by completing the square.",
+        "solution": "x^2 - 4x = 5. Add 4 to both sides: (x - 2)^2 = 9. Thus x - 2 = plus or minus 3, giving x = 5 or x = -1.",
+        "explanation": "Completing the square rewrites the quadratic as a squared binomial equal to a constant."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 40,
+      "page_end": 43,
+      "topics": ["quadratic formula", "roots", "standard form"],
+      "pattern_keywords": ["quadratic formula", "quadratic equation", "roots"],
+      "difficulty": "intermediate quadratic formula",
+      "context_start": "Solve quadratic equations using formula",
+      "context": "For ax^2 + bx + c = 0, solve with x = (-b plus or minus sqrt(b^2 - 4ac)) / (2a), where a is not zero.",
+      "fallback_problem": {
+        "question": "Use the quadratic formula to solve 2x^2 - 5x - 3 = 0.",
+        "solution": "Here a = 2, b = -5, c = -3. The discriminant is 49, so x = (5 plus or minus 7)/4. Therefore x = 3 or x = -1/2.",
+        "explanation": "Substitute the coefficients into the quadratic formula and evaluate both roots."
+      }
+    },
+    {
+      "exercise_id": 5,
+      "page_start": 44,
+      "page_end": 50,
+      "topics": ["nature of roots", "discriminant", "relations between roots and coefficients"],
+      "pattern_keywords": ["discriminant", "sum of roots", "product of roots", "quadratic equation"],
+      "difficulty": "intermediate roots and coefficients",
+      "context": "For ax^2 + bx + c = 0, the discriminant b^2 - 4ac determines the nature of the roots. If the roots are alpha and beta, alpha + beta = -b/a and alpha beta = c/a.",
+      "fallback_problem": {
+        "question": "A quadratic equation has roots 2 and -5. Use the sum and product of roots to form the monic quadratic equation.",
+        "solution": "The sum is -3 and the product is -10. The equation is x^2 - (sum)x + product = 0, so x^2 + 3x - 10 = 0.",
+        "explanation": "For roots alpha and beta, the monic equation is x^2 - (alpha + beta)x + alpha beta = 0."
+      }
+    },
+    {
+      "exercise_id": 6,
+      "page_start": 50,
+      "page_end": 52,
+      "topics": ["applications of quadratic equations", "word problems", "modelling"],
+      "pattern_keywords": ["application of quadratic equation", "quadratic equation", "roots"],
+      "difficulty": "applied quadratic modelling",
+      "context_start": "Application of quadratic equation",
+      "context_page_end": 51,
+      "context": "Translate a practical situation into a quadratic equation, solve for the unknown, and reject roots that do not make sense in the situation.",
+      "fallback_problem": {
+        "question": "A rectangular garden has area 60 square metres, and its length is 4 metres greater than its width. Find its dimensions using a quadratic equation.",
+        "solution": "Let the width be w. Then w(w + 4) = 60, so w^2 + 4w - 60 = 0 = (w + 10)(w - 6). The positive width is 6 m, so the length is 10 m.",
+        "explanation": "Model the area condition as a quadratic equation and discard the negative root because a length must be positive."
+      }
+    }
+  ]
+}

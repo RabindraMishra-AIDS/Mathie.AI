@@ -23,7 +23,7 @@ def test_health() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_practice_provider_failures_return_safe_upstream_status(
+def test_practice_provider_failures_return_verified_fallback(
     monkeypatch: MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
@@ -34,7 +34,8 @@ def test_practice_provider_failures_return_safe_upstream_status(
     payload = {"chapter": "Linear Equations in Two Variables", "exercise": 1}
 
     generate_response = client.post("/api/v1/practice/generate", json=payload)
-    assert generate_response.status_code == 503
-    assert generate_response.json() == {
-        "detail": "The configured Gemini provider could not be reached."
-    }
+    assert generate_response.status_code == 200
+    response_body = generate_response.json()
+    assert response_body["is_fallback"] is True
+    assert len(response_body["problems"]) == 1
+    assert "simultaneous equations" in response_body["problems"][0]["question"]

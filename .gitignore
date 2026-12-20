@@ -2,6 +2,9 @@
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # Python
 __pycache__/
@@ -14,21 +17,31 @@ env/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+.coverage
+.coverage.*
+htmlcov/
 
 # Frontend dependencies and build output
 node_modules/
 dist/
 coverage/
+.vite/
 *.tsbuildinfo
 
 # Local data and source material
 data/source/*.pdf
+*.pdf
+*.sqlite
+*.sqlite3
+*.db
+*.log
 
 # Editor and operating-system files
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+.history/
 .DS_Store
 Thumbs.db
 *.swp

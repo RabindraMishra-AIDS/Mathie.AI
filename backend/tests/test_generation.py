@@ -35,7 +35,136 @@ def test_context_is_scoped_to_exercise() -> None:
     assert chunk.page_start == 15
     assert chunk.page_end == 19
     assert "Practice Set 1.1" not in chunk.context
+    assert "3a + 5b = 26" not in chunk.context
     assert "graph" in chunk.context.lower()
+
+
+def test_all_registered_chapter_exercises_use_their_own_ranges() -> None:
+    store = ExerciseVectorStore()
+    expected_page_ranges = {
+        "Linear Equations in Two Variables": [
+            (11, 14),
+            (15, 19),
+            (20, 26),
+            (27, 29),
+            (30, 36),
+        ],
+        "Quadratic Equations": [
+            (30, 34),
+            (35, 36),
+            (37, 39),
+            (40, 43),
+            (44, 50),
+            (50, 52),
+        ],
+        "Arithmetic Progression": [
+            (55, 61),
+            (62, 66),
+            (67, 72),
+            (73, 78),
+        ],
+        "Financial Planning": [
+            (81, 87),
+            (88, 93),
+            (93, 102),
+            (103, 109),
+        ],
+        "Probability": [(113, 116), (116, 117), (118, 121), (122, 125)],
+        "Statistics": [
+            (129, 138),
+            (139, 145),
+            (146, 149),
+            (150, 153),
+            (153, 157),
+            (158, 163),
+        ],
+    }
+
+    for definition in store.chapter_definitions:
+        assert [
+            (exercise.page_start, exercise.page_end)
+            for exercise in definition.chunks
+        ] == expected_page_ranges[definition.chapter]
+        assert definition.pdf_page_offset == (
+            0 if definition.chapter == "Linear Equations in Two Variables" else 10
+        )
+        for exercise in definition.chunks:
+            chunk = store.search(definition.chapter, exercise.exercise_id)
+
+            assert chunk.chapter == definition.chapter
+            assert chunk.exercise_id == exercise.exercise_id
+            assert chunk.page_start == (
+                exercise.page_start + definition.pdf_page_offset
+            )
+            assert chunk.page_end == exercise.page_end + definition.pdf_page_offset
+            expected_context_end = (
+                exercise.context_page_end
+                if exercise.context_page_end is not None
+                else exercise.page_end
+            ) + definition.pdf_page_offset
+            assert chunk.context_page_end == expected_context_end
+            assert chunk.context.strip()
+            assert "Practice Set" not in chunk.context
+            assert "Problem Set" not in chunk.context
+
+
+def test_overlapping_exercises_trim_previous_practice_set_content() -> None:
+    store = ExerciseVectorStore()
+    quadratic_application = store.search("Quadratic Equations", exercise_id=6)
+    sample_space = store.search("Probability", exercise_id=2)
+    frequency_polygon = store.search("Statistics", exercise_id=5)
+    share_brokerage = store.search("Financial Planning", exercise_id=4)
+
+    assert "Application of quadratic equation" in quadratic_application.context
+    assert "Product of Pragati" not in quadratic_application.context
+    assert "Sample Space" in sample_space.context
+    assert "Practice Set 5.1" not in sample_space.context
+    assert "Frequency polygon" in frequency_polygon.context
+    assert "Practice Set 6.4" not in frequency_polygon.context
+    assert "Brokerage and taxes on share trading" in share_brokerage.context
+    assert "Problem Set 4A" not in share_brokerage.context
+
+
+def test_prompt_includes_printed_and_pdf_page_ranges() -> None:
+    chunk = ExerciseVectorStore().search("Quadratic Equations", exercise_id=1)
+    prompt = build_generation_prompt(chunk, count=5)
+
+    assert "Textbook pages: 30-34" in prompt
+    assert "PDF pages: 40-44" in prompt
+
+
+def test_generation_uses_the_selected_chapter_and_exercise_chunk() -> None:
+    class ContextCheckingLLMClient(LLMClient):
+        context: ExerciseChunk | None = None
+
+        def generate(
+            self, context: ExerciseChunk, count: int
+        ) -> list[tuple[str, str, str]]:
+            self.context = context
+            keyword = context.pattern_keywords[0]
+            return [
+                (
+                    f"Create an original {keyword} scenario with new values {index}.",
+                    "Use the given data to calculate the requested result.",
+                    f"Apply the selected exercise concept of {keyword}.",
+                )
+                for index in range(count)
+            ]
+
+    client = ContextCheckingLLMClient()
+    response = PracticeGenerator(ExerciseVectorStore(), client).generate(
+        "Probability", exercise=4, count=2
+    )
+
+    assert client.context is not None
+    assert client.context.chapter == "Probability"
+    assert client.context.exercise_id == 4
+    assert client.context.page_start == 132
+    assert client.context.page_end == 135
+    assert client.context.context_page_end == 135
+    assert response.chapter == "Probability"
+    assert response.exercise == 4
+    assert len(response.problems) == 2
 
 
 def test_practice_set_context_excludes_textbook_questions() -> None:
@@ -58,7 +187,54 @@ def test_generation_uses_fake_client_and_verifies_output() -> None:
     assert not hasattr(response, "context")
 
 
-def test_generation_rejects_a_problem_from_another_exercise_pattern() -> None:
+def test_every_registered_fallback_passes_the_problem_verifier() -> None:
+    store = ExerciseVectorStore()
+    for definition in store.chapter_definitions:
+        for exercise in definition.chunks:
+            chunk = store.search(definition.chapter, exercise.exercise_id)
+
+            PracticeGenerator._verify(
+                chunk, [chunk.fallback_problem], expected_count=1
+            )
+
+
+def test_generation_uses_exercise_fallback_after_provider_failure() -> None:
+    class ProviderFailureClient(LLMClient):
+        def generate(
+            self, context: ExerciseChunk, count: int
+        ) -> list[tuple[str, str, str]]:
+            raise LLMProviderError("Provider unavailable.", 503)
+
+    response = PracticeGenerator(
+        ExerciseVectorStore(), ProviderFailureClient()
+    ).generate("Statistics", exercise=6, count=5)
+
+    assert response.is_fallback is True
+    assert len(response.problems) == 1
+    assert "central angle" in response.problems[0].solution
+
+
+def test_generation_uses_exercise_fallback_after_verification_retries() -> None:
+    class InvalidOutputClient(LLMClient):
+        calls = 0
+
+        def generate(
+            self, context: ExerciseChunk, count: int
+        ) -> list[tuple[str, str, str]]:
+            self.calls += 1
+            return [("Unrelated question", "Solution", "Explanation")]
+
+    client = InvalidOutputClient()
+    response = PracticeGenerator(ExerciseVectorStore(), client).generate(
+        "Probability", exercise=4, count=1
+    )
+
+    assert client.calls == 2
+    assert response.is_fallback is True
+    assert "probability" in response.problems[0].question
+
+
+def test_generation_falls_back_when_output_uses_another_exercise_pattern() -> None:
     class MismatchedLLMClient(LLMClient):
         def generate(
             self, context: ExerciseChunk, count: int
@@ -68,14 +244,12 @@ def test_generation_rejects_a_problem_from_another_exercise_pattern() -> None:
                 for _ in range(count)
             ]
 
-    try:
-        PracticeGenerator(ExerciseVectorStore(), MismatchedLLMClient()).generate(
-            "Linear Equations in Two Variables", exercise=1, count=1
-        )
-    except ValueError as error:
-        assert "exercise pattern" in str(error)
-    else:
-        raise AssertionError("A mismatched exercise pattern should be rejected.")
+    response = PracticeGenerator(
+        ExerciseVectorStore(), MismatchedLLMClient()
+    ).generate("Linear Equations in Two Variables", exercise=1, count=1)
+
+    assert response.is_fallback is True
+    assert "simultaneous equations" in response.problems[0].question
 
 
 def test_generation_retries_once_after_a_verification_failure() -> None:

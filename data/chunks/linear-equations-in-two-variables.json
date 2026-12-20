@@ -1,11 +1,78 @@
 {
   "source": "data/source/Maths_Textbook.pdf",
   "chapter": "Linear Equations in Two Variables",
+  "pdf_page_offset": 0,
   "chunks": [
-    { "practice_set": 1, "pdf_page_start": 11, "pdf_page_end": 14 },
-    { "practice_set": 2, "pdf_page_start": 15, "pdf_page_end": 19 },
-    { "practice_set": 3, "pdf_page_start": 20, "pdf_page_end": 26 },
-    { "practice_set": 4, "pdf_page_start": 27, "pdf_page_end": 29 },
-    { "practice_set": 5, "pdf_page_start": 30, "pdf_page_end": 36 }
+    {
+      "exercise_id": 1,
+      "page_start": 11,
+      "page_end": 14,
+      "topics": ["linear equations", "simultaneous equations", "elimination"],
+      "pattern_keywords": ["solve", "equation", "simultaneous", "elimination", "substitution"],
+      "difficulty": "foundational algebra",
+      "context": "General form: ax + by + c = 0, where a and b are not both zero. For simultaneous equations, eliminate one variable by making its coefficients opposites, or write one variable in terms of the other and substitute.",
+      "fallback_problem": {
+        "question": "Solve the simultaneous equations 2x + y = 11 and x - y = 1.",
+        "solution": "Adding the equations gives 3x = 12, so x = 4. Substituting into x - y = 1 gives y = 3.",
+        "explanation": "Eliminating one variable reduces a pair of simultaneous equations to one linear equation."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 15,
+      "page_end": 19,
+      "topics": ["linear graphs", "ordered pairs", "graphical method"],
+      "pattern_keywords": ["graph", "plot", "ordered pair", "intersection", "graphically"],
+      "difficulty": "foundational graphical method",
+      "context_start": "Graph of a linear equation in two variables",
+      "context": "A graph of a linear equation in two variables is a straight line. An ordered pair satisfying the equation represents a point on that line. The point of intersection of two lines is the solution of the simultaneous equations.",
+      "fallback_problem": {
+        "question": "Graph the lines x + y = 5 and x - y = 1. What ordered pair represents their intersection?",
+        "solution": "The lines intersect at (3, 2), since 3 + 2 = 5 and 3 - 2 = 1.",
+        "explanation": "The intersection point is the ordered pair satisfying both linear equations."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 20,
+      "page_end": 26,
+      "topics": ["determinants", "Cramer's rule", "simultaneous equations"],
+      "pattern_keywords": ["determinant", "Cramer", "D", "Dx", "Dy"],
+      "difficulty": "intermediate determinant method",
+      "context": "For a determinant |a b; c d|, its value is ad - bc. Write equations as a₁x + b₁y = c₁ and a₂x + b₂y = c₂. Then D = |a₁ b₁; a₂ b₂|, Dx = |c₁ b₁; c₂ b₂|, Dy = |a₁ c₁; a₂ c₂|, x = Dx/D, and y = Dy/D.",
+      "fallback_problem": {
+        "question": "Use Cramer's rule to solve 2x + y = 8 and x - y = 1.",
+        "solution": "D = -3, Dx = -9, and Dy = -6. Therefore x = Dx/D = 3 and y = Dy/D = 2.",
+        "explanation": "Cramer's rule uses determinants to calculate each variable in a system of two linear equations."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 27,
+      "page_end": 29,
+      "topics": ["equations reducible to linear form", "substitution"],
+      "pattern_keywords": ["substitution", "transform", "factor", "linear form"],
+      "difficulty": "intermediate transformation",
+      "context": "Create new variables by replacing repeated expressions, then solve the resulting linear equations. For fractions, the denominator cannot be zero. In the source examples, m = 1/x and n = 1/y, or a = 1/(x - y) and b = 1/(x + y).",
+      "fallback_problem": {
+        "question": "Use substitution u = 1/x and v = 1/y to solve 2/x + 1/y = 5 and 1/x + 2/y = 4.",
+        "solution": "The equations become 2u + v = 5 and u + 2v = 4, giving u = 2 and v = 1. Thus x = 1/2 and y = 1.",
+        "explanation": "Replacing repeated reciprocal expressions with new variables converts the system to linear form."
+      }
+    },
+    {
+      "exercise_id": 5,
+      "page_start": 30,
+      "page_end": 36,
+      "topics": ["applications", "word problems", "simultaneous equations"],
+      "pattern_keywords": ["find", "let", "equation", "price", "age", "distance", "number"],
+      "difficulty": "applied modelling",
+      "context": "Define the unknown quantities first, translate each condition into one equation, solve the pair, and interpret the variables in the stated situation. For a rectangle with length x and breadth y, the source uses 2(x + y) for the perimeter.",
+      "fallback_problem": {
+        "question": "A school buys notebooks and pens. Two notebooks and three pens cost 19 units; three notebooks and two pens cost 21 units. Form simultaneous equations and find each price.",
+        "solution": "Let notebook and pen prices be n and p. Solve 2n + 3p = 19 and 3n + 2p = 21 to get n = 5 and p = 3.",
+        "explanation": "Translate each purchase condition into a linear equation, then solve the simultaneous equations."
+      }
+    }
   ]
 }

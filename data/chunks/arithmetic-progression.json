@@ -1,0 +1,65 @@
+{
+  "source": "data/source/Maths_Textbook.pdf",
+  "chapter": "Arithmetic Progression",
+  "pdf_page_offset": 10,
+  "chunks": [
+    {
+      "exercise_id": 1,
+      "page_start": 55,
+      "page_end": 61,
+      "topics": ["sequences", "arithmetic progressions", "common difference"],
+      "pattern_keywords": ["arithmetic progression", "sequence", "common difference"],
+      "difficulty": "foundational sequences",
+      "context": "An arithmetic progression is a sequence with a constant difference d between consecutive terms. Its nth term is a + (n - 1)d, where a is the first term.",
+      "fallback_problem": {
+        "question": "The sequence 4, 9, 14, ... is an arithmetic progression. Find its 12th term.",
+        "solution": "The first term is 4 and the common difference is 5. The 12th term is 4 + (12 - 1)5 = 59.",
+        "explanation": "Use the nth-term formula a + (n - 1)d for an arithmetic progression."
+      }
+    },
+    {
+      "exercise_id": 2,
+      "page_start": 62,
+      "page_end": 66,
+      "topics": ["nth term", "arithmetic progressions", "common difference"],
+      "pattern_keywords": ["nth term", "arithmetic progression", "common difference"],
+      "difficulty": "foundational nth-term problems",
+      "context_start": "nth term of an A. P.",
+      "context": "For an arithmetic progression with first term a and common difference d, the nth term is a + (n - 1)d. Substitute a, d, and n to find a term or solve for its position.",
+      "fallback_problem": {
+        "question": "In the arithmetic progression 2, 7, 12, ..., which term is 62?",
+        "solution": "Here a = 2 and d = 5. Set 2 + (n - 1)5 = 62; then 5(n - 1) = 60, so n = 13.",
+        "explanation": "Equate the nth-term formula to 62 and solve for the term number."
+      }
+    },
+    {
+      "exercise_id": 3,
+      "page_start": 67,
+      "page_end": 72,
+      "topics": ["sum of terms", "arithmetic progressions", "series"],
+      "pattern_keywords": ["sum of", "arithmetic progression", "common difference"],
+      "difficulty": "intermediate arithmetic series",
+      "context": "The sum of the first n terms of an arithmetic progression is S_n = n/2 [2a + (n - 1)d], or n/2 times the sum of the first and last terms.",
+      "fallback_problem": {
+        "question": "Find the sum of the first 20 terms of the arithmetic progression 3, 7, 11, ... .",
+        "solution": "Here a = 3 and d = 4. S20 = 20/2 [2(3) + 19(4)] = 10(82) = 820.",
+        "explanation": "Substitute the first term, common difference, and number of terms into the arithmetic-series sum formula."
+      }
+    },
+    {
+      "exercise_id": 4,
+      "page_start": 73,
+      "page_end": 78,
+      "topics": ["applications of arithmetic progressions", "word problems", "series"],
+      "pattern_keywords": ["application of A.P.", "arithmetic progression", "sum of"],
+      "difficulty": "applied arithmetic progressions",
+      "context_start": "Application of A.P.",
+      "context": "Represent regularly increasing or decreasing quantities with an arithmetic progression, identify the first term and common difference, and use the nth-term or sum formula as needed.",
+      "fallback_problem": {
+        "question": "Chairs are arranged in rows in an arithmetic progression: the first row has 8 chairs and each next row has 3 more. How many chairs are there in 12 rows?",
+        "solution": "The 12th row has 8 + 11(3) = 41 chairs. The total is 12/2 (8 + 41) = 294 chairs.",
+        "explanation": "Use the nth-term rule to find the last row, then the arithmetic-progression sum formula for the total."
+      }
+    }
+  ]
+}
