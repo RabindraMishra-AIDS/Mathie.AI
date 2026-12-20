@@ -1,8 +1,10 @@
 FROM python:3.12-slim
 
 WORKDIR /app
-COPY pyproject.toml .
-COPY app ./app
+COPY backend/pyproject.toml ./pyproject.toml
+COPY backend/app ./app
+COPY data/chunks ./data/chunks
+COPY data/source ./data/source
 RUN pip install --no-cache-dir .
 
 EXPOSE 8000
