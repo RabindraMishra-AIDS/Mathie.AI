@@ -1,3 +1,4 @@
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,14 +10,24 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.models import PracticeProblem
 
 _CHUNK_DIRECTORIES = (
+    Path("/app/data/chunks"),
+    Path(__file__).resolve().parents[1] / "data" / "chunks",
     Path("/data/chunks"),
     Path(__file__).resolve().parents[2] / "data" / "chunks",
 )
 
 
-def _load_chapter_definitions() -> tuple["ChapterDefinition", ...]:
+def _load_chapter_definitions(
+    chunks_dir: Path | None = None,
+) -> tuple["ChapterDefinition", ...]:
+    env_dir = os.environ.get("CHUNKS_DIR")
+    candidates = (
+        *((Path(env_dir),) if env_dir else ()),
+        *((chunks_dir,) if chunks_dir is not None else ()),
+        *_CHUNK_DIRECTORIES,
+    )
     chunk_directory = next(
-        (directory for directory in _CHUNK_DIRECTORIES if directory.is_dir()),
+        (directory for directory in candidates if directory.is_dir()),
         None,
     )
     if chunk_directory is None:
@@ -92,11 +103,16 @@ class ExerciseVectorStore:
         if path.is_absolute():
             self.pdf_path = path
         else:
-            repository_root = Path(__file__).resolve().parents[2]
+            repo_root_from_app = Path(__file__).resolve().parents[1]
+            repo_root_from_parent = Path(__file__).resolve().parents[2]
+            relative_data_path = path.as_posix().removeprefix("../")
             candidates = (
                 Path.cwd() / path,
-                repository_root / path,
-                repository_root / path.as_posix().removeprefix("../"),
+                Path("/app") / relative_data_path,
+                repo_root_from_app / path,
+                repo_root_from_app / relative_data_path,
+                repo_root_from_parent / path,
+                repo_root_from_parent / relative_data_path,
             )
             self.pdf_path = next(
                 (candidate for candidate in candidates if candidate.is_file()),
